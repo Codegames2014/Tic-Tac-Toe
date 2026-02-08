@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "background",
+      "description": "Abstract background for the tic-tac-toe game",
+      "imageUrl": "https://images.unsplash.com/photo-1770320187581-d7c6a00a6b9c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxnYW1lJTIwYWJzdHJhY3R8ZW58MHx8fHwxNzcwNTY0ODU1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "game abstract"
+    }
+  ]
 }
