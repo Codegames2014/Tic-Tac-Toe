@@ -8,16 +8,18 @@ type SquareProps = {
   value: SquareValue;
   onClick: () => void;
   isWinning: boolean;
+  isHinted: boolean;
   disabled: boolean;
 };
 
-function Square({ value, onClick, isWinning, disabled }: SquareProps) {
+function Square({ value, onClick, isWinning, isHinted, disabled }: SquareProps) {
   return (
     <button
       className={cn(
         "relative flex items-center justify-center aspect-square rounded-lg shadow-sm transition-all duration-200",
         "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
         isWinning ? "bg-accent scale-105 z-10" : "bg-card hover:bg-accent/50",
+        isHinted && "bg-blue-300 animate-pulse",
         !value && "cursor-pointer",
         disabled && "cursor-not-allowed"
       )}
@@ -39,11 +41,12 @@ type GameBoardProps = {
   board: BoardState;
   onSquareClick: (index: number) => void;
   winningLine: number[];
+  hintedSquare: number | null;
   disabled: boolean;
   gridSize: number;
 };
 
-export function GameBoard({ board, onSquareClick, winningLine, disabled, gridSize }: GameBoardProps) {
+export function GameBoard({ board, onSquareClick, winningLine, hintedSquare, disabled, gridSize }: GameBoardProps) {
   return (
     <div
       className="grid gap-2 w-full max-w-xs mx-auto aspect-square p-2 bg-primary/20 rounded-2xl shadow-lg"
@@ -55,6 +58,7 @@ export function GameBoard({ board, onSquareClick, winningLine, disabled, gridSiz
           value={square}
           onClick={() => onSquareClick(i)}
           isWinning={winningLine.includes(i)}
+          isHinted={hintedSquare === i}
           disabled={disabled || !!square}
         />
       ))}

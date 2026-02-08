@@ -16,7 +16,7 @@ const AISuggestedMoveInputSchema = z.object({
     .array(z.union([z.literal('X'), z.literal('O'), z.literal(null)]))
     .describe('The current state of the Tic-Tac-Toe board as a flat array. Use null for empty cells.'),
   player: z.union([z.literal('X'), z.literal('O')]).describe('The current player.'),
-  gridSize: z.number().int().min(3).max(5).describe('The size of the grid (e.g., 3 for 3x3).'),
+  gridSize: z.number().int().min(3).max(7).describe('The size of the grid (e.g., 3 for 3x3).'),
 });
 export type AISuggestedMoveInput = z.infer<typeof AISuggestedMoveInputSchema>;
 
@@ -25,8 +25,8 @@ const AISuggestedMoveOutputSchema = z.object({
     .number()
     .int()
     .min(0)
-    .max(24)
-    .describe('The index (0-24) of the AI-suggested move on the board.'),
+    .max(48)
+    .describe('The index (0-48) of the AI-suggested move on the board.'),
   reasoning: z
     .string()
     .optional()
