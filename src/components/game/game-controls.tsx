@@ -53,6 +53,7 @@ export function GameControls({
                 <SelectItem value="easy">Easy</SelectItem>
                 <SelectItem value="medium">Medium</SelectItem>
                 <SelectItem value="hard">Hard</SelectItem>
+                <SelectItem value="impossible">Impossible</SelectItem>
               </SelectContent>
             </Select>
           </div>

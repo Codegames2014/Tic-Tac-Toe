@@ -62,17 +62,39 @@ export function TicTacToeGame() {
       setIsAiThinking(true);
       const makeAiMove = async () => {
         try {
-          let move: number;
           const availableSquares = board.map((sq, i) => sq === null ? i : -1).filter(i => i !== -1);
-
-          if (difficulty === 'easy' || (difficulty === 'medium' && Math.random() < 0.5)) {
-            move = availableSquares[Math.floor(Math.random() * availableSquares.length)];
-          } else {
+          
+          const getPerfectMove = async () => {
             const response = await getSuggestedMove({ board, player: AI_PLAYER });
-            move = response.move;
+            let move = response.move;
             if (board[move] !== null) { 
-                move = availableSquares[Math.floor(Math.random() * availableSquares.length)];
+                return availableSquares[Math.floor(Math.random() * availableSquares.length)];
             }
+            return move;
+          };
+
+          const getRandomMove = () => {
+            return availableSquares[Math.floor(Math.random() * availableSquares.length)];
+          };
+
+          let move: number;
+
+          switch (difficulty) {
+            case 'easy':
+              move = getRandomMove();
+              break;
+            case 'medium':
+              move = Math.random() < 0.5 ? await getPerfectMove() : getRandomMove();
+              break;
+            case 'hard':
+              move = Math.random() < 0.9 ? await getPerfectMove() : getRandomMove();
+              break;
+            case 'impossible':
+              move = await getPerfectMove();
+              break;
+            default:
+              move = await getPerfectMove();
+              break;
           }
           
           const newBoard = [...board];
@@ -115,8 +137,7 @@ export function TicTacToeGame() {
             adjustAIDifficulty({ playerWinRate, currentDifficulty: difficulty })
               .then(res => {
                 if (res.newDifficulty !== difficulty) {
-                  // This state update will be queued and applied in the next render cycle
-                  // We don't need to call resetGame() here as the difficulty for the *next* game is what matters.
+                  setDifficulty(res.newDifficulty);
                   toast({
                     title: "Difficulty Adjusted!",
                     description: `AI difficulty is now set to ${res.newDifficulty}.`,
@@ -128,7 +149,7 @@ export function TicTacToeGame() {
         return newHistory;
       });
     }
-  }, [isGameOver, gameMode, winner, difficulty, toast]);
+  }, [isGameOver, gameMode, winner, difficulty, toast, setDifficulty]);
 
 
   return (

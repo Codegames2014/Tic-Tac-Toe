@@ -19,12 +19,12 @@ const AdjustAIDifficultyInputSchema = z.object({
   playerWinRate: z
     .number()
     .describe("The player's win rate over the last n games (0 to 1)."),
-  currentDifficulty: z.enum(['easy', 'medium', 'hard']).describe('The current difficulty level of the AI.'),
+  currentDifficulty: z.enum(['easy', 'medium', 'hard', 'impossible']).describe('The current difficulty level of the AI.'),
 });
 export type AdjustAIDifficultyInput = z.infer<typeof AdjustAIDifficultyInputSchema>;
 
 const AdjustAIDifficultyOutputSchema = z.object({
-  newDifficulty: z.enum(['easy', 'medium', 'hard']).describe('The new difficulty level of the AI.'),
+  newDifficulty: z.enum(['easy', 'medium', 'hard', 'impossible']).describe('The new difficulty level of the AI.'),
 });
 export type AdjustAIDifficultyOutput = z.infer<typeof AdjustAIDifficultyOutputSchema>;
 
@@ -37,11 +37,13 @@ const adjustAIDifficultyPrompt = ai.definePrompt({
   name: 'adjustAIDifficultyPrompt',
   input: {schema: AdjustAIDifficultyInputSchema},
   output: {schema: AdjustAIDifficultyOutputSchema},
-  prompt: `You are an AI game difficulty adjuster.  Based on the player's win rate of {{playerWinRate}} and the current difficulty of {{currentDifficulty}}, suggest a new AI difficulty level.  Respond with only one of the three difficulty levels: easy, medium or hard.
+  prompt: `You are an AI game difficulty adjuster. Based on the player's win rate of {{playerWinRate}} and the current difficulty of {{currentDifficulty}}, suggest a new AI difficulty level. The available difficulty levels are easy, medium, hard, and impossible.
 
-  If the player's win rate is above 0.7, increase the difficulty.
-  If the player's win rate is below 0.3, decrease the difficulty.
-  Otherwise, keep the difficulty the same.`,
+  - If the player's win rate is > 0.7 and current difficulty is not 'impossible', increase the difficulty by one level.
+  - If the player's win rate is < 0.3 and current difficulty is not 'easy', decrease the difficulty by one level.
+  - Otherwise, keep the difficulty the same.
+  
+  Respond with only the new difficulty name (e.g., "hard").`,
 });
 
 const adjustAIDifficultyFlow = ai.defineFlow(
