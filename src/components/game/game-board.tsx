@@ -26,9 +26,9 @@ function Square({ value, onClick, isWinning, disabled }: SquareProps) {
       disabled={disabled}
     >
       {value && (
-        <div className="animate-pop-in">
-          {value === 'X' && <X className="w-3/5 h-3/5 text-primary" strokeWidth={3} />}
-          {value === 'O' && <Circle className="w-3/5 h-3/5 text-destructive" strokeWidth={3} />}
+        <div className="animate-pop-in w-full h-full flex items-center justify-center">
+          {value === 'X' && <X className="w-4/5 h-4/5 text-primary" strokeWidth={3.5} />}
+          {value === 'O' && <Circle className="w-4/5 h-4/5 text-destructive" strokeWidth={3.5} />}
         </div>
       )}
     </button>
