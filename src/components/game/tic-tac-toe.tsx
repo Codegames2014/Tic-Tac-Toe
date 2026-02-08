@@ -243,6 +243,12 @@ export function TicTacToeGame() {
         packages={DIAMOND_PACKAGES}
         onBuy={handleBuyDiamonds}
         currentCoins={coins}
+        onUseHint={handleHint}
+        onUseUndo={handleUndo}
+        currentDiamonds={diamonds}
+        hintCost={HINT_COST}
+        undoCost={UNDO_COST}
+        undoPossible={moveHistory.length > 0 && !isGameOver}
       />
       <Card className="w-full shadow-2xl bg-card/80 backdrop-blur-sm border-primary/20">
         <CardHeader className="text-center space-y-4">
