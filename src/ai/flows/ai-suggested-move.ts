@@ -14,9 +14,9 @@ import {z} from 'genkit';
 const AISuggestedMoveInputSchema = z.object({
   board: z
     .array(z.union([z.literal('X'), z.literal('O'), z.literal(null)]))
-    .length(9)
-    .describe('The current state of the Tic-Tac-Toe board. Use null for empty cells.'),
+    .describe('The current state of the Tic-Tac-Toe board as a flat array. Use null for empty cells.'),
   player: z.union([z.literal('X'), z.literal('O')]).describe('The current player.'),
+  gridSize: z.number().int().min(3).max(5).describe('The size of the grid (e.g., 3 for 3x3).'),
 });
 export type AISuggestedMoveInput = z.infer<typeof AISuggestedMoveInputSchema>;
 
@@ -25,8 +25,8 @@ const AISuggestedMoveOutputSchema = z.object({
     .number()
     .int()
     .min(0)
-    .max(8)
-    .describe('The index (0-8) of the AI-suggested move on the board.'),
+    .max(24)
+    .describe('The index (0-24) of the AI-suggested move on the board.'),
   reasoning: z
     .string()
     .optional()
@@ -43,19 +43,17 @@ const prompt = ai.definePrompt({
   input: {schema: AISuggestedMoveInputSchema},
   output: {schema: AISuggestedMoveOutputSchema},
   prompt: `You are an expert Tic-Tac-Toe player providing move suggestions.
+  
+  Given the current board state (as a flat array), the grid size, and the current player, suggest the best move for the player.
+  A move is an index in the flat array. Your goal is to get {{{gridSize}}} in a row (horizontally, vertically, or diagonally).
+  Explain your reasoning, briefly. Return the index of the cell on the board for the suggested move.
 
-  Given the current board state and the current player, suggest the best move for the player.
-  Explain your reasoning, briefly. Return the index (0-8) of the cell on the board for the suggested move.
+  Grid Size: {{{gridSize}}}x{{{gridSize}}}
 
-  Board state:
-  0 | 1 | 2
-  --+---+--
-  3 | 4 | 5
-  --+---+--
-  6 | 7 | 8
-
-  Board:
-  {{#each board}}{{#if this}}{{{this}}}{{else}} {{/if}}{{#unless @last}} | {{/unless}}{{/each}}
+  Board (flat array representation):
+  {{#each board}}
+    {{#if this}}{{this}}{{else}}null{{/if}}{{#unless @last}}, {{/unless}}
+  {{/each}}
 
   Current player: {{{player}}}
   `,

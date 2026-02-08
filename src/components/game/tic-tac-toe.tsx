@@ -16,7 +16,8 @@ const HUMAN_PLAYER: Player = 'X';
 const AI_PLAYER: Player = 'O';
 
 export function TicTacToeGame() {
-  const [board, setBoard] = useState<BoardState>(Array(9).fill(null));
+  const [gridSize, setGridSize] = useState(3);
+  const [board, setBoard] = useState<BoardState>(Array(gridSize * gridSize).fill(null));
   const [currentPlayer, setCurrentPlayer] = useState<Player>(HUMAN_PLAYER);
   const [gameMode, setGameMode] = useState<GameMode>('pvc');
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
@@ -24,14 +25,25 @@ export function TicTacToeGame() {
   
   const { toast } = useToast();
 
-  const { winner, line: winningLine } = useMemo(() => calculateWinner(board), [board]);
+  const { winner, line: winningLine } = useMemo(() => calculateWinner(board, gridSize), [board, gridSize]);
   const isDraw = useMemo(() => isBoardFull(board) && !winner, [board, winner]);
   const isGameOver = !!winner || isDraw;
 
   const resetGame = useCallback(() => {
-    setBoard(Array(9).fill(null));
+    setBoard(Array(gridSize * gridSize).fill(null));
     setCurrentPlayer(HUMAN_PLAYER);
+  }, [gridSize]);
+
+  const handleGridSizeChange = useCallback((size: string) => {
+    const newSize = parseInt(size, 10);
+    setGridSize(newSize);
+    // This will trigger a re-render and the useEffect below will reset the board
   }, []);
+
+  useEffect(() => {
+    setBoard(Array(gridSize * gridSize).fill(null));
+    setCurrentPlayer(HUMAN_PLAYER);
+  }, [gridSize]);
 
   const handleGameModeChange = useCallback((mode: string) => {
     setGameMode(mode as GameMode);
@@ -44,7 +56,7 @@ export function TicTacToeGame() {
   }, [resetGame]);
 
   const handleSquareClick = (index: number) => {
-    if (isGameOver || board[index]) {
+    if (isGameOver || board[index] || isAiThinking) {
       return;
     }
 
@@ -52,8 +64,13 @@ export function TicTacToeGame() {
     newBoard[index] = currentPlayer;
     setBoard(newBoard);
     
-    if (!calculateWinner(newBoard).winner && !isBoardFull(newBoard)) {
-      setCurrentPlayer(currentPlayer === 'X' ? 'O' : 'X');
+    const newWinnerInfo = calculateWinner(newBoard, gridSize);
+    if (!newWinnerInfo.winner && !isBoardFull(newBoard)) {
+      const nextPlayer = currentPlayer === 'X' ? 'O' : 'X';
+      setCurrentPlayer(nextPlayer);
+      if (gameMode === 'pvc' && nextPlayer === AI_PLAYER) {
+        // AI turn is triggered by useEffect
+      }
     }
   };
   
@@ -65,9 +82,11 @@ export function TicTacToeGame() {
           const availableSquares = board.map((sq, i) => sq === null ? i : -1).filter(i => i !== -1);
           
           const getPerfectMove = async () => {
-            const response = await getSuggestedMove({ board, player: AI_PLAYER });
+            const response = await getSuggestedMove({ board, player: AI_PLAYER, gridSize });
             let move = response.move;
-            if (board[move] !== null) { 
+            // Validate AI move
+            if (board[move] !== null || move >= gridSize * gridSize) {
+                // Fallback if AI gives an invalid move
                 return availableSquares[Math.floor(Math.random() * availableSquares.length)];
             }
             return move;
@@ -97,16 +116,23 @@ export function TicTacToeGame() {
               break;
           }
           
-          const newBoard = [...board];
-          newBoard[move] = AI_PLAYER;
-          
-          setTimeout(() => {
-            setBoard(newBoard);
-            if (!calculateWinner(newBoard).winner && !isBoardFull(newBoard)) {
-              setCurrentPlayer(HUMAN_PLAYER);
-            }
+          // Ensure move is valid before applying
+          if (board[move] === null) {
+            const newBoard = [...board];
+            newBoard[move] = AI_PLAYER;
+            
+            setTimeout(() => {
+              setBoard(newBoard);
+              const newWinnerInfo = calculateWinner(newBoard, gridSize);
+              if (!newWinnerInfo.winner && !isBoardFull(newBoard)) {
+                setCurrentPlayer(HUMAN_PLAYER);
+              }
+              setIsAiThinking(false);
+            }, 500);
+          } else {
+            // Handle invalid move from AI if it somehow got here
             setIsAiThinking(false);
-          }, 500);
+          }
 
         } catch (error) {
           console.error("AI move failed:", error);
@@ -116,13 +142,12 @@ export function TicTacToeGame() {
               description: "The AI failed to make a move.",
           });
           setIsAiThinking(false);
-          setCurrentPlayer(HUMAN_PLAYER);
         }
       };
 
       makeAiMove();
     }
-  }, [currentPlayer, gameMode, isGameOver, board, difficulty, toast]);
+  }, [currentPlayer, gameMode, isGameOver, board, difficulty, toast, gridSize]);
   
   const [gameHistory, setGameHistory] = useState<('win' | 'loss' | 'draw')[]>([]);
   useEffect(() => {
@@ -165,7 +190,8 @@ export function TicTacToeGame() {
           board={board}
           onSquareClick={handleSquareClick}
           winningLine={winningLine}
-          disabled={isGameOver || (gameMode === 'pvc' && currentPlayer === AI_PLAYER)}
+          disabled={isGameOver || isAiThinking}
+          gridSize={gridSize}
         />
       </CardContent>
       <CardFooter>
@@ -175,6 +201,8 @@ export function TicTacToeGame() {
           difficulty={difficulty}
           onDifficultyChange={handleDifficultyChange}
           onReset={resetGame}
+          gridSize={gridSize}
+          onGridSizeChange={handleGridSizeChange}
         />
       </CardFooter>
     </Card>

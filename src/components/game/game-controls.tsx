@@ -1,6 +1,6 @@
 "use client";
 
-import { RotateCcw, Users, Award } from 'lucide-react';
+import { RotateCcw, Users, Award, LayoutGrid } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
@@ -12,6 +12,8 @@ type GameControlsProps = {
   difficulty: Difficulty;
   onDifficultyChange: (difficulty: Difficulty) => void;
   onReset: () => void;
+  gridSize: number;
+  onGridSizeChange: (size: string) => void;
 };
 
 export function GameControls({
@@ -20,15 +22,30 @@ export function GameControls({
   difficulty,
   onDifficultyChange,
   onReset,
+  gridSize,
+  onGridSizeChange,
 }: GameControlsProps) {
   return (
     <div className="flex flex-col gap-4 w-full">
       <Separator />
-      <div className="flex justify-between w-full items-center">
+      <div className="grid grid-cols-2 gap-4">
         <div className="flex items-center gap-2">
+          <LayoutGrid className="w-5 h-5 text-muted-foreground" />
+          <Select value={String(gridSize)} onValueChange={onGridSizeChange}>
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Grid Size" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="3">3x3</SelectItem>
+              <SelectItem value="4">4x4</SelectItem>
+              <SelectItem value="5">5x5</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+         <div className="flex items-center gap-2">
           <Users className="w-5 h-5 text-muted-foreground" />
           <Select value={gameMode} onValueChange={onGameModeChange}>
-            <SelectTrigger className="w-[150px]">
+            <SelectTrigger className="w-full">
               <SelectValue placeholder="Game Mode" />
             </SelectTrigger>
             <SelectContent>
@@ -37,28 +54,27 @@ export function GameControls({
             </SelectContent>
           </Select>
         </div>
-        <Button variant="ghost" size="icon" onClick={onReset} aria-label="Reset Game">
-          <RotateCcw className="w-5 h-5" />
-        </Button>
       </div>
       {gameMode === 'pvc' && (
-        <div className="flex justify-between w-full items-center">
-          <div className="flex items-center gap-2">
-            <Award className="w-5 h-5 text-muted-foreground" />
-            <Select value={difficulty} onValueChange={onDifficultyChange}>
-              <SelectTrigger className="w-[150px]">
-                <SelectValue placeholder="Difficulty" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="easy">Easy</SelectItem>
-                <SelectItem value="medium">Medium</SelectItem>
-                <SelectItem value="hard">Hard</SelectItem>
-                <SelectItem value="impossible">Impossible</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+        <div className="flex items-center gap-2">
+          <Award className="w-5 h-5 text-muted-foreground" />
+          <Select value={difficulty} onValueChange={onDifficultyChange}>
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Difficulty" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="easy">Easy</SelectItem>
+              <SelectItem value="medium">Medium</SelectItem>
+              <SelectItem value="hard">Hard</SelectItem>
+              <SelectItem value="impossible">Impossible</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       )}
+      <Button variant="outline" onClick={onReset} className="w-full">
+        <RotateCcw className="w-4 h-4 mr-2" />
+        Reset Game
+      </Button>
     </div>
   );
 }

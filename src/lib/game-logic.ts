@@ -1,22 +1,53 @@
 import type { BoardState, Player } from '@/lib/types';
 
-export function calculateWinner(squares: BoardState): { winner: Player | null; line: number[] } {
-  const lines = [
-    [0, 1, 2],
-    [3, 4, 5],
-    [6, 7, 8],
-    [0, 3, 6],
-    [1, 4, 7],
-    [2, 5, 8],
-    [0, 4, 8],
-    [2, 4, 6],
-  ];
+export function calculateWinner(squares: BoardState, size: number): { winner: Player | null; line: number[] } {
+  const lines = [];
+
+  // Rows
+  for (let i = 0; i < size; i++) {
+    const row = [];
+    for (let j = 0; j < size; j++) {
+      row.push(i * size + j);
+    }
+    lines.push(row);
+  }
+
+  // Columns
+  for (let i = 0; i < size; i++) {
+    const col = [];
+    for (let j = 0; j < size; j++) {
+      col.push(i + j * size);
+    }
+    lines.push(col);
+  }
+
+  // Diagonals
+  const diag1 = [];
+  const diag2 = [];
+  for (let i = 0; i < size; i++) {
+    diag1.push(i * (size + 1));
+    diag2.push((i + 1) * (size - 1));
+  }
+  lines.push(diag1);
+  lines.push(diag2);
+
   for (let i = 0; i < lines.length; i++) {
-    const [a, b, c] = lines[i];
-    if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
-      return { winner: squares[a], line: lines[i] };
+    const line = lines[i];
+    const firstSquare = squares[line[0]];
+    if (firstSquare) {
+      let allSame = true;
+      for (let j = 1; j < line.length; j++) {
+        if (squares[line[j]] !== firstSquare) {
+          allSame = false;
+          break;
+        }
+      }
+      if (allSame) {
+        return { winner: firstSquare, line };
+      }
     }
   }
+
   return { winner: null, line: [] };
 }
 

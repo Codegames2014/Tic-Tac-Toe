@@ -27,8 +27,8 @@ function Square({ value, onClick, isWinning, disabled }: SquareProps) {
     >
       {value && (
         <div className="animate-pop-in w-full h-full flex items-center justify-center">
-          {value === 'X' && <X className="w-4/5 h-4/5 text-primary" strokeWidth={3.5} />}
-          {value === 'O' && <Circle className="w-4/5 h-4/5 text-destructive" strokeWidth={3.5} />}
+          {value === 'X' && <X className="w-3/4 h-3/4 text-primary" strokeWidth={3.5} />}
+          {value === 'O' && <Circle className="w-3/4 h-3/4 text-destructive" strokeWidth={3.5} />}
         </div>
       )}
     </button>
@@ -40,11 +40,15 @@ type GameBoardProps = {
   onSquareClick: (index: number) => void;
   winningLine: number[];
   disabled: boolean;
+  gridSize: number;
 };
 
-export function GameBoard({ board, onSquareClick, winningLine, disabled }: GameBoardProps) {
+export function GameBoard({ board, onSquareClick, winningLine, disabled, gridSize }: GameBoardProps) {
   return (
-    <div className="grid grid-cols-3 gap-2 w-full max-w-xs mx-auto aspect-square p-2 bg-primary/20 rounded-2xl shadow-lg">
+    <div
+      className="grid gap-2 w-full max-w-xs mx-auto aspect-square p-2 bg-primary/20 rounded-2xl shadow-lg"
+      style={{ gridTemplateColumns: `repeat(${gridSize}, minmax(0, 1fr))` }}
+    >
       {board.map((square, i) => (
         <Square
           key={i}
