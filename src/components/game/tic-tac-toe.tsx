@@ -135,11 +135,11 @@ export function TicTacToeGame() {
     <Card className="w-full shadow-2xl bg-card/80 backdrop-blur-sm border-primary/20">
       <CardHeader className="text-center">
         <CardTitle className="text-3xl font-headline font-bold tracking-wider text-primary">
-          Tac-Tac-Teo
+          Tic-Tac-Toe
         </CardTitle>
         <GameStatus winner={winner} isDraw={isDraw} isAiThinking={isAiThinking} currentPlayer={currentPlayer} />
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex justify-center">
         <GameBoard
           board={board}
           onSquareClick={handleSquareClick}

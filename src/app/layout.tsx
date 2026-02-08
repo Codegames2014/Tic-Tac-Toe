@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'TacTacTeo',
+  title: 'Tic-Tac-Toe',
   description: 'A modern Tic-Tac-Toe game with an AI opponent.',
 };
 
