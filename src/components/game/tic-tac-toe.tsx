@@ -250,7 +250,7 @@ export function TicTacToeGame() {
         undoCost={UNDO_COST}
         undoPossible={moveHistory.length > 0 && !isGameOver}
       />
-      <Card className="w-full shadow-2xl bg-card/80 backdrop-blur-sm border-primary/20">
+      <Card className="w-full shadow-2xl bg-card/60 backdrop-blur-md border-primary/20">
         <CardHeader className="text-center space-y-4">
           <CardTitle className="text-3xl font-headline font-bold tracking-wider text-primary">
             Tic-Tac-Toe
