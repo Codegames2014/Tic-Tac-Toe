@@ -15,9 +15,9 @@ function Square({ value, onClick, isWinning, disabled }: SquareProps) {
   return (
     <button
       className={cn(
-        "relative flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 bg-card rounded-lg shadow-sm transition-colors duration-300",
-        "hover:bg-accent/50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
-        isWinning ? "bg-accent" : "bg-background/50",
+        "relative flex items-center justify-center aspect-square rounded-lg shadow-sm transition-all duration-200",
+        "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+        isWinning ? "bg-accent scale-105 z-10" : "bg-card hover:bg-accent/50",
         !value && "cursor-pointer",
         disabled && "cursor-not-allowed"
       )}
@@ -27,8 +27,8 @@ function Square({ value, onClick, isWinning, disabled }: SquareProps) {
     >
       {value && (
         <div className="animate-pop-in">
-          {value === 'X' && <X className="w-12 h-12 sm:w-16 sm:h-16 text-primary" strokeWidth={3} />}
-          {value === 'O' && <Circle className="w-12 h-12 sm:w-16 sm:h-16 text-destructive" strokeWidth={3} />}
+          {value === 'X' && <X className="w-3/5 h-3/5 text-primary" strokeWidth={3} />}
+          {value === 'O' && <Circle className="w-3/5 h-3/5 text-destructive" strokeWidth={3} />}
         </div>
       )}
     </button>
@@ -44,7 +44,7 @@ type GameBoardProps = {
 
 export function GameBoard({ board, onSquareClick, winningLine, disabled }: GameBoardProps) {
   return (
-    <div className="grid grid-cols-3 gap-2 mx-auto w-min bg-border/50 p-2 rounded-xl shadow-inner">
+    <div className="grid grid-cols-3 gap-2 w-full max-w-xs mx-auto aspect-square p-2 bg-primary/20 rounded-2xl shadow-lg">
       {board.map((square, i) => (
         <Square
           key={i}
